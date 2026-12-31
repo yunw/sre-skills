@@ -1,0 +1,12 @@
+{
+  "name": "sre-skills",
+  "description": "Evidence-driven SRE skills for coding agents.",
+  "owner": { "name": "yunw" },
+  "plugins": [
+    {
+      "name": "sre-skills",
+      "source": "./",
+      "description": "Incident triage, postmortems, design review, and observability review."
+    }
+  ]
+}

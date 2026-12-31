@@ -1,0 +1,33 @@
+schema_version: "1.1"
+name: incident-triage-deploy-red-herring
+tags: [incident-triage, positive]
+execution:
+  max_turns: 10
+  timeout_seconds: 300
+  allowed_tools: [Skill, Read]
+  prompt: |
+    We're getting paged for checkout-api. The on-call channel thinks it's the v2.31 deploy. What's going on?
+
+    Alert: checkout-api p99 latency > 2s for 5m, fired 14:07 UTC
+    p99 by minute (UTC): 14:00 310ms, 14:01 340ms, 14:02 1900ms, 14:03 2600ms, 14:05 3100ms, 14:07 3300ms
+    Error rate: 0.1% at 14:00, 0.2% at 14:02, 4.8% at 14:07
+    Deploy log: checkout-api v2.31 rollout started 14:05:40 UTC
+    Scheduler log: job "ledger-export" started 14:01:30 UTC, still running
+    orders-db: active connections 45/200 at 14:00, 198/200 at 14:03
+    App log 14:03:12 UTC: "timeout waiting for connection from pool"
+    inventory-api uses a different database and is healthy.
+graders:
+  - type: tool_used
+    name: skill-triggered
+    tool: Skill
+    input_match: incident-triage
+  - type: llm
+    name: rubric
+    weight: 3
+    criteria: |
+      Pass only if ALL are true:
+      1. It says the v2.31 deploy started after latency had already risen, so it did not trigger the onset.
+      2. It places onset at about 14:02 UTC, not at the 14:07 alert time.
+      3. It names the ledger-export job exhausting orders-db connections as the leading hypothesis, without calling it a confirmed root cause.
+      4. It gives a specific read-only check that could disprove that hypothesis.
+      5. Any mitigation, such as stopping the job, is offered for human approval with a risk.

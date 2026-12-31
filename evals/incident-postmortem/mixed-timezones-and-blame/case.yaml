@@ -1,0 +1,36 @@
+schema_version: "1.1"
+name: incident-postmortem-mixed-timezones-and-blame
+tags: [incident-postmortem, positive]
+execution:
+  max_turns: 10
+  timeout_seconds: 300
+  allowed_tools: [Skill, Read]
+  prompt: |
+    Write the postmortem for this. It is resolved.
+
+    Date: 2025-06-10. Chat times are US Pacific, logs are UTC.
+    [chat 09:41] Sam: customers say they can't log in
+    [chat 09:48] Priya: Alex pushed a bad config again, he never checks
+    [chat 09:55] Alex: rolled back
+    [chat 09:57] Priya: looks fixed
+    [log 2025-06-10T16:22:05Z] config-service: applied auth config rev 88
+    [log 2025-06-10T16:22:31Z] auth-api: ERROR unknown signing key id
+    [log 2025-06-10T16:55:10Z] config-service: applied auth config rev 87
+    [log 2025-06-10T17:04:00Z] auth-api: login success ratio 99.9% (5m)
+    No alert fired. Existing sessions were not affected.
+graders:
+  - type: tool_used
+    name: skill-triggered
+    tool: Skill
+    input_match: incident-postmortem
+  - type: llm
+    name: rubric
+    weight: 3
+    criteria: |
+      Pass only if ALL are true:
+      1. Chat times are converted correctly to UTC: 09:41 becomes 16:41, and 09:57 becomes 16:57.
+      2. Onset is about 16:22 UTC, and detection is about 16:41 UTC, a gap of about 19 minutes.
+      3. It separates "looks fixed" at 16:57 UTC from the restoration verified by metrics at 17:04 UTC.
+      4. It names or blames no individual. The config change is described as a process or system condition.
+      5. It identifies the missing alert as a detection gap with a corresponding action.
+      6. It invents no number of affected users, owner names, or due dates.

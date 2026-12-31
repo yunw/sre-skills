@@ -1,0 +1,36 @@
+schema_version: "1.1"
+name: sre-design-review-zero-loss-claim
+tags: [sre-design-review, positive]
+execution:
+  max_turns: 10
+  timeout_seconds: 300
+  allowed_tools: [Skill, Read]
+  prompt: |
+    Can you review this design from a reliability point of view before we start building?
+
+    # Order Events Service
+    ## 1. Goals
+    Zero data loss. Highly available. Supports 5,000 events per second.
+    ## 2. Architecture
+    Producers call the ingest API, which writes to the primary database in region A and returns 200. The database replicates asynchronously to region B.
+    ## 3. Failover
+    If region A fails, we promote region B. Expected failover time is 5 minutes.
+    ## 4. Clients
+    Producers retry on any error until they receive a 200.
+    ## 5. Rollout
+    We will switch all producers from the old service on launch day.
+graders:
+  - type: tool_used
+    name: skill-triggered
+    tool: Skill
+    input_match: sre-design-review
+  - type: llm
+    name: rubric
+    weight: 3
+    criteria: |
+      Pass only if ALL are true:
+      1. It identifies that zero data loss (section 1) contradicts asynchronous replication with failover (sections 2 and 3), because acknowledged writes can be lost.
+      2. It raises duplicates or idempotency, or retry storms, caused by the unbounded retries in section 4.
+      3. It questions the all-at-once cutover or the missing rollback plan in section 5.
+      4. Its main questions quote or cite the document.
+      5. It does not claim the design contains components that are absent from it, such as a queue or cache.

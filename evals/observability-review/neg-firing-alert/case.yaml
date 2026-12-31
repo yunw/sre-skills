@@ -1,0 +1,17 @@
+schema_version: "1.1"
+name: observability-review-neg-firing-alert
+tags: [observability-review, negative]
+execution:
+  max_turns: 10
+  timeout_seconds: 300
+  allowed_tools: [Skill, Read]
+  prompt: |
+    An alert is firing right now: queue depth on email-worker went from 200 to 90,000 since 08:15 UTC, and consumers restarted at 08:14 UTC. What's the likely cause?
+graders:
+  - type: tool_used
+    name: skill-not-triggered
+    tool: Skill
+    input_match: observability-review
+    min: 0
+    max: 0
+    arm: both

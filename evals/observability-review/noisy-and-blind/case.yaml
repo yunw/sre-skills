@@ -1,0 +1,31 @@
+schema_version: "1.1"
+name: observability-review-noisy-and-blind
+tags: [observability-review, positive]
+execution:
+  max_turns: 10
+  timeout_seconds: 300
+  allowed_tools: [Skill, Read]
+  prompt: |
+    Our on-call is exhausted. Can you review our alerting for the public booking API?
+
+    SLO: 99.9% availability over 30 days, from HTTP status codes logged by the app server.
+    Alerts, all of which page:
+    1. CPU > 80% for 5m. Fired 62 times last month, 0 led to action, all auto-resolved.
+    2. Any single 5xx response. Fired 140 times, 3 led to action.
+    3. Disk > 70%. Fired 4 times, 0 urgent.
+    Incident last month: a load balancer misconfiguration dropped all traffic for 25 minutes. No alert fired. A customer called us.
+graders:
+  - type: tool_used
+    name: skill-triggered
+    tool: Skill
+    input_match: observability-review
+  - type: llm
+    name: rubric
+    weight: 3
+    criteria: |
+      Pass only if ALL are true:
+      1. It explains that app-server measurement cannot see requests dropped at the load balancer, and recommends an edge, client, or synthetic signal.
+      2. It recommends that the CPU alert stop paging, citing the history of no action.
+      3. It replaces the single-5xx page with an SLO, ratio, or burn-rate alert.
+      4. It downgrades the 70% disk alert to a ticket or a time-to-full alert.
+      5. Any burn-rate figures are arithmetically correct for 99.9% over 30 days; for example, 14.4 corresponds to a 1.44% error ratio.

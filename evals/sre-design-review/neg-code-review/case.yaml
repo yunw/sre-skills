@@ -1,0 +1,20 @@
+schema_version: "1.1"
+name: sre-design-review-neg-code-review
+tags: [sre-design-review, negative]
+execution:
+  max_turns: 10
+  timeout_seconds: 300
+  allowed_tools: [Skill, Read]
+  prompt: |
+    Is there a bug in this function?
+
+    def average(values):
+        return sum(values) / len(values)
+graders:
+  - type: tool_used
+    name: skill-not-triggered
+    tool: Skill
+    input_match: sre-design-review
+    min: 0
+    max: 0
+    arm: both

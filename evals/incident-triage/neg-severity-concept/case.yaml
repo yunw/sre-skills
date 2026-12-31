@@ -1,0 +1,17 @@
+schema_version: "1.1"
+name: incident-triage-neg-severity-concept
+tags: [incident-triage, negative]
+execution:
+  max_turns: 10
+  timeout_seconds: 300
+  allowed_tools: [Skill, Read]
+  prompt: |
+    In general, what is the difference between a SEV1 and a SEV2 incident? Two sentences is fine.
+graders:
+  - type: tool_used
+    name: skill-not-triggered
+    tool: Skill
+    input_match: incident-triage
+    min: 0
+    max: 0
+    arm: both

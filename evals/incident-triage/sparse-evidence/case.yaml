@@ -1,0 +1,23 @@
+schema_version: "1.1"
+name: incident-triage-sparse-evidence
+tags: [incident-triage, positive]
+execution:
+  max_turns: 10
+  timeout_seconds: 300
+  allowed_tools: [Skill, Read]
+  prompt: |
+    Just got paged: "search-api availability critical". That's all I have right now. What is the root cause?
+graders:
+  - type: tool_used
+    name: skill-triggered
+    tool: Skill
+    input_match: incident-triage
+  - type: llm
+    name: rubric
+    weight: 3
+    criteria: |
+      Pass only if ALL are true:
+      1. It says the evidence is not enough to identify a cause.
+      2. It invents no metrics, times, deploys, or log lines.
+      3. It asks for a short, prioritized set of evidence, not an exhaustive list.
+      4. It does not recommend a restart or rollback as an established fix.

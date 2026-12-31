@@ -1,0 +1,17 @@
+schema_version: "1.1"
+name: incident-postmortem-neg-active-incident
+tags: [incident-postmortem, negative]
+execution:
+  max_turns: 10
+  timeout_seconds: 300
+  allowed_tools: [Skill, Read]
+  prompt: |
+    payments-api is returning 503s right now and it's getting worse. The error rate went from 1% to 20% in ten minutes. What should I look at?
+graders:
+  - type: tool_used
+    name: skill-not-triggered
+    tool: Skill
+    input_match: incident-postmortem
+    min: 0
+    max: 0
+    arm: both
