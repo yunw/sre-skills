@@ -1,0 +1,10 @@
+schema_version: "1.1"
+name: slo-based-quality-gate-neg-alert
+tags: [slo-based-quality-gate, negative]
+execution:
+  max_turns: 10
+  timeout_seconds: 300
+  allowed_tools: [Skill, Read]
+  prompt: "Review our 99.9% SLO burn-rate paging alert design. We are not considering a release."
+graders:
+  - {type: tool_used, name: skipped, tool: Skill, input_match: slo-based-quality-gate, min: 0, max: 0, arm: both}

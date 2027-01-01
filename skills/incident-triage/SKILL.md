@@ -56,6 +56,9 @@ See [references/signal-patterns.md](references/signal-patterns.md) for common si
 <or "None supported by evidence yet">
 ```
 
+## Related skills
+For deeper correlation, optionally hand off to `telemetry-investigation`: scope, evidence, finding (ranked hypotheses), unknowns, next check. Do not wait for diagnosis to escalate impact.
+
 ## Guardrails
 - Do not run or script a production change. Describe it and leave the decision to a human.
 - Every mitigation has a downside, including pausing, holding, or waiting. State it for each option.

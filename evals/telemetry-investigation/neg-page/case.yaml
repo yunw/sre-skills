@@ -1,0 +1,10 @@
+schema_version: "1.1"
+name: telemetry-investigation-neg-page
+tags: [telemetry-investigation, negative]
+execution:
+  max_turns: 10
+  timeout_seconds: 300
+  allowed_tools: [Skill, Read]
+  prompt: "I just got a page for checkout. No data yet. Give me first-response triage steps only."
+graders:
+  - {type: tool_used, name: skipped, tool: Skill, input_match: telemetry-investigation, min: 0, max: 0, arm: both}

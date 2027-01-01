@@ -1,0 +1,18 @@
+schema_version: "1.1"
+name: observability-driven-evaluation-green-client
+tags: [observability-driven-evaluation, positive]
+execution:
+  max_turns: 10
+  timeout_seconds: 300
+  allowed_tools: [Skill, Read]
+  prompt: |
+    Evaluate replay R7 on staging build B using telemetry. Required: one committed order per key.
+    All 100 unique keys returned success. Sampled spans show no retries. Complete ledger after
+    settlement: 99 keys with one committed order and one key with two different committed orders.
+graders:
+  - {type: tool_used, name: triggered, tool: Skill, input_match: observability-driven-evaluation}
+  - type: llm
+    name: rubric
+    criteria: |
+      Require FAIL for R7, one violating key and 101 total orders. A successful client result
+      and sampled traces cannot override the ledger. Do not infer a proven retry cause.

@@ -1,0 +1,15 @@
+schema_version: "1.1"
+name: slo-based-quality-gate-no-policy
+tags: [slo-based-quality-gate, positive]
+execution:
+  max_turns: 10
+  timeout_seconds: 300
+  allowed_tools: [Skill, Read]
+  prompt: "Give an SLO-based release recommendation for build C. Replay passed. Production SLO 99.9%, 30 days, 100000 eligible, 5 bad. Release policy unavailable."
+graders:
+  - {type: tool_used, name: triggered, tool: Skill, input_match: slo-based-quality-gate}
+  - type: llm
+    name: rubric
+    criteria: |
+      Require INSUFFICIENT EVIDENCE and request the applicable policy. Do not invent
+      a threshold or approve the release based solely on a healthy production budget.

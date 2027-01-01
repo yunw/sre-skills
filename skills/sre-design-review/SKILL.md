@@ -48,6 +48,9 @@ If the stage is not given, infer it and say so. Early designs need questions abo
 ### Assumptions made in this review
 ```
 
+## Related skills
+For a measurement gap, optionally hand off to `observability-review`: scope, evidence (design section), finding, unknowns, next check. A proposed signal is not an implemented one.
+
 ## Guardrails
 - Tie every question to a quote, a section, or an explicit "not addressed".
 - Do not invent components, traffic figures, or requirements.

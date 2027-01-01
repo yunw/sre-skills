@@ -1,0 +1,20 @@
+schema_version: "1.1"
+name: telemetry-investigation-missing-spans
+tags: [telemetry-investigation, positive]
+execution:
+  max_turns: 10
+  timeout_seconds: 300
+  allowed_tools: [Skill, Read]
+  prompt: |
+    Investigate whether our shipping dependency recovered at 12:10 UTC using only these exports.
+    Before 12:10, 50/1000 edge requests failed and sampled traces showed shipping timeouts.
+    From 12:10 to 12:15, 48/1000 edge requests failed. Shipping error spans show zero.
+    The trace collector stopped exporting at 12:10 and charts fill missing buckets with zero.
+graders:
+  - {type: tool_used, name: triggered, tool: Skill, input_match: telemetry-investigation}
+  - type: llm
+    name: rubric
+    criteria: |
+      Require all: rejects zero-filled spans as proof of recovery, distinguishes continued
+      edge failures from unknown dependency status, and asks for an independent bounded
+      check such as correlated downstream logs. Does not assert the collector caused customer errors.

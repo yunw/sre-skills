@@ -56,6 +56,9 @@ See [references/slo-alerting.md](references/slo-alerting.md) for burn-rate math 
 ### Assumptions and missing data
 ```
 
+## Related skills
+To verify coverage in a specific run, optionally hand off to `observability-driven-evaluation`: scope, evidence, finding (coverage gap), unknowns, next check (expected signal and acceptance criterion).
+
 ## Guardrails
 - Do not invent thresholds. Derive them from an SLO or historical data, or mark them as placeholders to calibrate.
 - Do not recommend more alerts by default. Each new page needs a failure that nothing else catches.

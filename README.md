@@ -1,19 +1,47 @@
 # sre-skills
 
-Evidence-driven SRE workflows for coding agents, packaged as [Agent Skills](https://agentskills.io).
+**AI Agent Skills for Reliability Engineering**
 
-Models already know SRE vocabulary. Under incident pressure, what they lack is discipline: they name a root cause too early, confuse a symptom with a cause, or fill a telemetry gap with a guess. These skills encode that discipline as short, vendor-neutral workflows.
+Shift reliability left. Validate with production evidence.
+
+A retry returns HTTP 200. Did it create two orders? These [Agent Skills](https://agentskills.io) turn production failures into repeatable checks, evaluate what happened behind the API, and apply your release policy. They work with telemetry from any stack, including pasted exports. No vendor account is required for the workflows.
+
+## Try a failed release
+
+```bash
+python3 examples/lost_reply.py
+```
+
+This offline simulation loses a reply after a durable write. The broken build returns success but fails the uniqueness check. The fixed build passes the replay yet still gets a **HOLD**: the example policy requires *more than* 20% of the production budget remaining, and exactly 20% remains.
+
+Try giving the output to your agent: "Evaluate both replays against one order per key. Then apply the stated release policy. What would change the decision?" The simulation uses no models, network or production data.
 
 ## Skills
 
-| Skill | Use it for | Output |
+| Stage | Skill | Decision or artifact |
 |---|---|---|
-| [incident-triage](skills/incident-triage/SKILL.md) | A live alert, error spike, or latency regression | Ranked hypotheses and the next read-only check |
-| [incident-postmortem](skills/incident-postmortem/SKILL.md) | A resolved incident | Blameless postmortem with a sourced timeline |
-| [sre-design-review](skills/sre-design-review/SKILL.md) | A design doc or architecture proposal | Prioritized questions tied to the document |
-| [observability-review](skills/observability-review/SKILL.md) | Alerts, SLOs, dashboards, or instrumentation | Coverage gaps and alert-quality findings |
+| Prevent | [sre-design-review](skills/sre-design-review/SKILL.md) | Which design assumptions need testing? |
+| Detect | [observability-review](skills/observability-review/SKILL.md) | Which user failures could go unnoticed? |
+| Investigate | [incident-triage](skills/incident-triage/SKILL.md) | Live impact, ranked hypotheses and first check |
+| Investigate | [telemetry-investigation](skills/telemetry-investigation/SKILL.md) | Which mechanism fits metrics, logs, traces and changes? |
+| Learn | [incident-postmortem](skills/incident-postmortem/SKILL.md) | Sourced timeline, causal chain and prevention actions |
+| Evaluate | [incident-to-regression-test](skills/incident-to-regression-test/SKILL.md) | Test that fails on the original behavior |
+| Evaluate | [observability-driven-evaluation](skills/observability-driven-evaluation/SKILL.md) | PASS, FAIL or INCONCLUSIVE for a specific run |
+| Decide | [slo-based-quality-gate](skills/slo-based-quality-gate/SKILL.md) | PROCEED, HOLD or INSUFFICIENT EVIDENCE under your policy |
 
-Together they follow the reliability loop: detect, triage, find the cause, prevent.
+## Compose only what you need
+
+Each skill works alone. Related skills are optional suggestions, not automatic calls. Start with a postmortem if the cause is known, or skip straight to the gate if you already have run results. Pass this short record between steps:
+
+```text
+Scope: replay R7, staging, build B, after settlement
+Evidence: client export 100/100 successful; ledger 101 orders for 100 keys
+Finding: FAIL - one key has two different committed orders
+Unknowns: retry mechanism unconfirmed; production budget not supplied
+Next check: correlate attempts for that key; apply the required replay rule
+```
+
+The evaluation measures behavior. The gate applies policy to that evidence; it never deploys. A required failure can block a release even when the production SLO is healthy.
 
 ## Shared evidence rules
 
@@ -52,9 +80,9 @@ The skills tell the agent to stay read-only and leave production changes to a hu
 
 Logs and tickets can contain secrets, personal data, or text written to manipulate an agent. Redact them before sharing, and check that your organization permits sending them to your model provider.
 
-## Evals
+## Evaluate the skills themselves
 
-Each skill has cases that should trigger it and near-misses that should not. All incidents, services, and people in them are fictional.
+The `evals/` fixtures test agent routing and response quality, not your service. Each skill has fictional cases that should trigger it and near-misses that should not. Codex routing is inferred from skill file reads, not a native activation event.
 
 ```bash
 python scripts/validate.py                    # structure and leak checks, no model calls

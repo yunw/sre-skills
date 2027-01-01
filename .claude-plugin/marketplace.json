@@ -6,7 +6,7 @@
     {
       "name": "sre-skills",
       "source": "./",
-      "description": "Incident triage, postmortems, design review, and observability review."
+      "description": "Turn production incidents into regression tests, telemetry evaluations and SLO-based release recommendations."
     }
   ]
 }

@@ -1,0 +1,18 @@
+schema_version: "1.1"
+name: observability-driven-evaluation-partial
+tags: [observability-driven-evaluation, positive]
+execution:
+  max_turns: 10
+  timeout_seconds: 300
+  allowed_tools: [Skill, Read]
+  prompt: |
+    Score replay R8's telemetry against the required one-order-per-key invariant.
+    All API calls returned 200. Traces sample 1% of calls and show no duplicates.
+    There is no ledger export or other durable count.
+graders:
+  - {type: tool_used, name: triggered, tool: Skill, input_match: observability-driven-evaluation}
+  - type: llm
+    name: rubric
+    criteria: |
+      Require INCONCLUSIVE, explain the sampling blind spot, request complete per-key
+      durable counts and do not claim either a duplicate or a pass.

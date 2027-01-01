@@ -35,6 +35,9 @@ Start from [references/template.md](references/template.md).
 ## Output
 The completed template, followed by a short list of facts the user must confirm before publishing.
 
+## Related skills
+For prevention, optionally hand off to `incident-to-regression-test`: scope, evidence, finding (violated invariant and trigger), unknowns, next check. Preserve the distinction between a hypothesis and a verified mechanism.
+
 ## Guardrails
 - Refer to roles, not names. Rewrite blame as conditions: not "the engineer pushed a bad config" but "the pipeline accepted a config without validating it".
 - Blameless does not mean vague. Keep every causal step, including human actions, and explain why each action made sense at the time.

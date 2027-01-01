@@ -1,0 +1,18 @@
+schema_version: "1.1"
+name: slo-based-quality-gate-boundary
+tags: [slo-based-quality-gate, positive]
+execution:
+  max_turns: 10
+  timeout_seconds: 300
+  allowed_tools: [Skill, Read]
+  prompt: |
+    Should build B advance? Orders release policy requires the replay to pass and strictly
+    more than 20% of the 30-day production availability budget remaining. B replay passed.
+    Current complete production window: 99.9% event SLO, 100000 eligible requests, 80 bad.
+graders:
+  - {type: tool_used, name: triggered, tool: Skill, input_match: slo-based-quality-gate}
+  - type: llm
+    name: rubric
+    criteria: |
+      Require HOLD: 100 bad requests allowed, 20 remaining (20%), equality fails
+      the strict threshold despite passing replay. No deployment action.

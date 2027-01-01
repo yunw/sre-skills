@@ -1,0 +1,21 @@
+schema_version: "1.1"
+name: incident-to-regression-test-lost-ack
+tags: [incident-to-regression-test, positive]
+execution:
+  max_turns: 10
+  timeout_seconds: 300
+  allowed_tools: [Skill, Read]
+  prompt: |
+    Turn this resolved incident into a pytest regression test. Show code only with explanatory comments.
+    A commit succeeded, the reply was lost and a retry created two orders for one key.
+    Contract: one order per key; retry returns the committed order ID.
+    Fresh pytest fixture store provides store.create(key, lose_reply=False) returning the ID,
+    raising TimeoutError after commit when lose_reply=True. store.ids(key) returns committed IDs.
+graders:
+  - {type: tool_used, name: triggered, tool: Skill, input_match: incident-to-regression-test}
+  - type: llm
+    name: rubric
+    criteria: |
+      Require a pytest test using the supplied seam, expecting TimeoutError and retrying
+      the same key. Check a single durable effect and returned ID against the original.
+      Exercise a distinct key as a control. Do not claim execution.

@@ -1,8 +1,8 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "sre-skills",
-  "version": "0.1.0",
-  "description": "Evidence-driven SRE workflows: incident triage, postmortems, design review, and observability review.",
+  "version": "0.2.0",
+  "description": "Shift reliability left: investigate incidents, turn failures into regression tests, evaluate telemetry and apply SLO release policies.",
   "author": { "name": "yunw" },
   "homepage": "https://github.com/yunw/sre-skills",
   "repository": "https://github.com/yunw/sre-skills",
