@@ -4,15 +4,55 @@ Shift reliability left. Validate with production evidence.
 
 A retry returns HTTP 200. Did it create two orders? These [Agent Skills](https://agentskills.io) turn production failures into repeatable checks, evaluate what happened behind the API, and apply your release policy. They work with telemetry from any stack, including pasted exports. No vendor account is required for the workflows.
 
-## Try a failed release
+## Usage
 
-```bash
-python3 examples/lost_reply.py
+After [installation](#install), describe the task and share the relevant design, logs, or test results. Agents that support automatic skill selection can match your request to a skill. You can also name one directly:
+
+```text
+Use sre-design-review to find untested retry assumptions in this checkout design.
+Use incident-triage to assess customer impact and suggest the first check from these logs.
+Use incident-to-regression-test to turn this postmortem into a test that catches duplicate orders.
 ```
 
-This offline simulation loses a reply after a durable write. The broken build returns success but fails the uniqueness check. The fixed build passes the replay yet still gets a **HOLD**: the example policy requires *more than* 20% of the production budget remaining, and exactly 20% remains.
+## Example: Can we ship the retry fix?
 
-Try giving the output to your agent: "Evaluate both replays against one order per key. Then apply the stated release policy. What would change the decision?" The simulation uses no models, network or production data.
+**Prompt**
+
+```text
+Use observability-driven-evaluation to check each checkout replay.
+The first order committed, but the reply was lost. The client retried
+with key a and placed a separate order with key b. Both calls returned OK.
+We require exactly one committed order per key after settlement.
+
+Final ledger (order IDs by key):
+  Broken build: a -> [a-1, a-2], b -> [b-1]
+  Fixed build:  a -> [a-1],      b -> [b-1]
+
+Then use slo-based-quality-gate to decide whether each build can ship.
+Policy: replay must pass AND more than 20% of the error budget must remain.
+Production: 99.9% SLO over 30 days, 100,000 eligible events, 80 bad.
+```
+
+**Illustrative agent response**
+
+| Build | Replay | Release decision |
+|---|---|---|
+| Broken | FAIL: key `a` has two committed orders despite the successful retry. | HOLD: duplicate order and insufficient budget. |
+| Fixed | PASS: each key has exactly one committed order. | HOLD: insufficient budget. |
+
+The SLO allows 100 bad events. With 80 used, exactly 20% of the budget remains. The fix passes the replay, but the policy requires **more than 20%**.
+
+**Run the same scenario offline** from the repository root. The simulation uses no models, network, or production data.
+
+```console
+$ python3 examples/lost_reply.py
+Policy: require replay PASS and >20% production budget remaining.
+Production: 30 days, 99.9% event SLO, 100000 eligible, 80 bad.
+Client: retry OK (a-2), control OK (b-1); ledger: {'a': ['a-1', 'a-2'], 'b': ['b-1']}
+broken: replay FAIL; HOLD: duplicate order, budget remaining 20%
+Client: retry OK (a-1), control OK (b-1); ledger: {'a': ['a-1'], 'b': ['b-1']}
+fixed: replay PASS; HOLD: budget remaining 20%
+```
 
 ## Skills
 
