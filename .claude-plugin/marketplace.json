@@ -1,10 +1,10 @@
 {
-  "name": "sre-skills",
-  "description": "Evidence-driven SRE skills for coding agents.",
+  "name": "reliability-engineering-skills",
+  "description": "Evidence-driven reliability engineering skills for coding agents.",
   "owner": { "name": "yunw" },
   "plugins": [
     {
-      "name": "sre-skills",
+      "name": "reliability-engineering-skills",
       "source": "./",
       "description": "Turn production incidents into regression tests, telemetry evaluations and SLO-based release recommendations."
     }

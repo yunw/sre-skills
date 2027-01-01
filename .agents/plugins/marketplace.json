@@ -1,9 +1,9 @@
 {
-  "name": "sre-skills",
-  "interface": { "displayName": "SRE Skills" },
+  "name": "reliability-engineering-skills",
+  "interface": { "displayName": "Reliability Engineering Skills" },
   "plugins": [
     {
-      "name": "sre-skills",
+      "name": "reliability-engineering-skills",
       "source": { "source": "local", "path": "./" },
       "policy": { "installation": "AVAILABLE", "authentication": "ON_INSTALL" },
       "category": "Productivity"

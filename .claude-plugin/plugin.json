@@ -1,10 +1,10 @@
 {
-  "name": "sre-skills",
+  "name": "reliability-engineering-skills",
   "version": "0.2.0",
   "description": "Shift reliability left: investigate incidents, turn failures into regression tests, evaluate telemetry and apply SLO release policies.",
   "author": { "name": "yunw" },
-  "homepage": "https://github.com/yunw/sre-skills",
-  "repository": "https://github.com/yunw/sre-skills",
+  "homepage": "https://github.com/yunw/reliability-engineering-skills",
+  "repository": "https://github.com/yunw/reliability-engineering-skills",
   "license": "MIT",
   "keywords": ["sre", "incident-response", "postmortem", "observability", "slo", "reliability"]
 }

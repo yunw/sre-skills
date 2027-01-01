@@ -1,6 +1,4 @@
-# sre-skills
-
-**AI Agent Skills for Reliability Engineering**
+# AI Agent Skills for Reliability Engineering
 
 Shift reliability left. Validate with production evidence.
 
@@ -55,21 +53,21 @@ The evaluation measures behavior. The gate applies policy to that evidence; it n
 Claude Code:
 
 ```text
-/plugin marketplace add yunw/sre-skills
-/plugin install sre-skills@sre-skills
+/plugin marketplace add yunw/reliability-engineering-skills
+/plugin install reliability-engineering-skills@reliability-engineering-skills
 ```
 
 Codex CLI:
 
 ```bash
-codex plugin marketplace add yunw/sre-skills
-codex plugin add sre-skills@sre-skills
+codex plugin marketplace add yunw/reliability-engineering-skills
+codex plugin add reliability-engineering-skills@reliability-engineering-skills
 ```
 
 Devin CLI:
 
 ```bash
-devin plugins install yunw/sre-skills
+devin plugins install yunw/reliability-engineering-skills
 ```
 
 Any other agent that reads `SKILL.md`: copy a folder from `skills/` into its skills directory. Each skill is self-contained.
