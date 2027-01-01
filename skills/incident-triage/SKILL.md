@@ -51,11 +51,14 @@ See [references/signal-patterns.md](references/signal-patterns.md) for common si
 <one read-only action, and what each result would mean>
 
 ### Mitigation options (need human approval)
-<option, risk, how to undo it; or "None supported by evidence yet">
+| Option | What it could make worse | How to undo it |
+
+<or "None supported by evidence yet">
 ```
 
 ## Guardrails
-- Do not run or script a production change. Describe it, with its risk and rollback, and leave the decision to a human.
+- Do not run or script a production change. Describe it and leave the decision to a human.
+- Every mitigation has a downside, including pausing, holding, or waiting. State it for each option.
 - Do not write "root cause" during triage. Write "leading hypothesis".
 - Do not invent metrics, times, service names, or log lines.
 - High confidence needs a mechanism plus evidence that rules out the main alternative. Timing alone is low confidence.

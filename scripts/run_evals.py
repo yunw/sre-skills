@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-"""Run eval cases with the Claude Code CLI. Makes paid model calls on your account."""
+"""Run eval cases with the Codex or Claude Code CLI. Uses your account's quota or credit."""
 import argparse
 import fnmatch
 import json
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -27,35 +28,66 @@ First line of your reply: PASS or FAIL. Then one short line per criterion.
 </response>"""
 
 
-def claude(prompt, timeout, *args):
+def execute(command, prompt, timeout, cwd):
+    run = subprocess.run(command, input=prompt, cwd=cwd, capture_output=True, text=True, timeout=timeout)
+    return [json.loads(line) for line in run.stdout.splitlines() if line.startswith("{")], run.stderr[-500:]
+
+
+def claude(prompt, timeout, model, execution=None):
+    command = ["claude", "-p", "--output-format", "stream-json", "--verbose",
+               "--setting-sources", "project", "--strict-mcp-config"]
+    if execution:
+        command += ["--plugin-dir", str(ROOT), "--max-turns", str(execution["max_turns"]),
+                    "--permission-mode", "dontAsk", "--allowed-tools", ",".join(execution["allowed_tools"])]
+    else:
+        command += ["--tools", ""]
+    if model:
+        command += ["--model", model]
     with tempfile.TemporaryDirectory() as cwd:
-        run = subprocess.run(
-            ["claude", "-p", "--output-format", "stream-json", "--verbose",
-             "--setting-sources", "project", "--strict-mcp-config", *args],
-            input=prompt, cwd=cwd, capture_output=True, text=True, timeout=timeout,
-        )
-    events = [json.loads(line) for line in run.stdout.splitlines() if line.startswith("{")]
-    result = next((e for e in events if e.get("type") == "result"), None)
-    if result is None or result.get("is_error"):
-        raise RuntimeError((result or {}).get("result") or run.stderr[-500:] or "no result")
+        events, stderr = execute(command, prompt, timeout, cwd)
+    result = next((e for e in events if e.get("type") == "result"), {"is_error": True})
+    if result.get("is_error"):
+        raise RuntimeError(result.get("result") or stderr or "no result")
     calls = [
         block for e in events if e.get("type") == "assistant"
         for block in e["message"]["content"] if block.get("type") == "tool_use"
     ]
-    return result.get("result", ""), calls, result.get("total_cost_usd", 0)
+    return result.get("result", ""), calls
+
+
+def codex(prompt, timeout, model, execution=None):
+    # Connected apps, plugins, and hooks are off so a fictional incident never reaches real systems.
+    command = ["codex", "exec", "--json", "--ephemeral", "--ignore-user-config", "--ignore-rules",
+               "--skip-git-repo-check", "--sandbox", "read-only", "--web-search", "disabled",
+               "--no-read-memories", "--no-subagents",
+               "--disable", "apps", "--disable", "plugins", "--disable", "hooks"]
+    if model:
+        command += ["--model", model]
+    with tempfile.TemporaryDirectory() as cwd:
+        if execution:
+            shutil.copytree(ROOT / "skills", Path(cwd, ".agents", "skills"))
+        events, stderr = execute([*command, "-"], prompt, timeout, cwd)
+    items = [e["item"] for e in events if e.get("type") == "item.completed"]
+    messages = [i["text"] for i in items if i["type"] == "agent_message"]
+    if not messages or not any(e.get("type") == "turn.completed" for e in events):
+        raise RuntimeError(stderr or "no result")
+    # Codex has no skill event; it activates a skill by reading its SKILL.md.
+    calls = [
+        {"name": "Skill", "input": {"skill": name}} for i in items if i["type"] == "command_execution"
+        for name in re.findall(r"skills/([a-z0-9-]+)/SKILL\.md", i["command"])
+    ]
+    return messages[-1], calls
+
+
+AGENTS = {"claude": claude, "codex": codex}
 
 
 def run_case(path, args):
     case = yaml.safe_load(path.read_text(encoding="utf-8"))
-    execution, checks = case["execution"], []
-    model = ["--model", args.model] if args.model else []
+    execution, checks, response = case["execution"], [], ""
+    run = AGENTS[args.agent]
     try:
-        response, calls, cost = claude(
-            execution["prompt"], execution["timeout_seconds"],
-            "--plugin-dir", str(ROOT), "--max-turns", str(execution["max_turns"]),
-            "--permission-mode", "dontAsk",
-            "--allowed-tools", ",".join(execution["allowed_tools"]), *model,
-        )
+        response, calls = run(execution["prompt"], execution["timeout_seconds"], args.model, execution)
         for grader in case["graders"]:
             if grader["type"] == "tool_used":
                 count = sum(
@@ -66,26 +98,25 @@ def run_case(path, args):
                 passed = grader.get("min", 1) <= count <= grader.get("max", float("inf"))
                 detail = f"{count} matching call(s)"
             elif grader["type"] == "llm":
-                verdict, _, judge_cost = claude(
+                verdict, _ = run(
                     JUDGE.format(prompt=execution["prompt"], criteria=grader["criteria"], response=response),
-                    300, "--tools", "", "--model", args.judge_model,
+                    300, args.judge_model,
                 )
-                cost += judge_cost
                 passed, detail = verdict.strip().upper().startswith("PASS"), verdict.strip()
             else:
                 raise ValueError(f"unsupported grader type {grader['type']}")
             checks.append({"name": grader["name"], "passed": passed, "detail": detail})
     except (RuntimeError, ValueError, subprocess.TimeoutExpired) as exc:
         checks.append({"name": "run", "passed": False, "detail": f"ERROR: {exc}"})
-        response, cost = "", 0
-    return {"case": case["name"], "checks": checks, "cost_usd": cost, "response": response}
+    return {"case": case["name"], "agent": args.agent, "checks": checks, "response": response}
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--agent", choices=AGENTS, required=True)
     parser.add_argument("--case", default="*", help="case name glob")
     parser.add_argument("--model", help="model under test")
-    parser.add_argument("--judge-model", default="sonnet")
+    parser.add_argument("--judge-model", help="model that grades responses")
     parser.add_argument("--jobs", type=int, default=3)
     args = parser.parse_args()
     paths = [
@@ -104,7 +135,7 @@ def main():
     out = ROOT / "evals" / "results" / "latest.json"
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(results, indent=2, ensure_ascii=False), encoding="utf-8")
-    print(f"\nReported cost: ${sum(r['cost_usd'] for r in results):.2f}. Details: {out.relative_to(ROOT)}")
+    print(f"\nDetails: {out.relative_to(ROOT)}")
     return 0 if all(c["passed"] for r in results for c in r["checks"]) else 1
 
 

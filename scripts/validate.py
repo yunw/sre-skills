@@ -129,6 +129,12 @@ def main():
                 json.loads(path.read_text(encoding="utf-8"))
             except json.JSONDecodeError as exc:
                 error(path, f"invalid JSON: {exc}")
+    portable, claude = (
+        json.loads((ROOT / name).read_text(encoding="utf-8")) for name in ("plugin.json", ".claude-plugin/plugin.json")
+    )
+    portable.pop("$schema", None)
+    if portable != claude:
+        error(ROOT / "plugin.json", "must match .claude-plugin/plugin.json apart from $schema")
     if (ROOT / "AGENTS.md").exists():
         error(ROOT / "AGENTS.md", "would be injected into every installer's sessions; use CONTRIBUTING.md")
     check_evals([p.name for p in skills])

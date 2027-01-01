@@ -17,7 +17,7 @@ Together they follow the reliability loop: detect, triage, find the cause, preve
 
 ## Shared evidence rules
 
-- Every claim is labeled **Observed**, **Inferred**, or **Unknown**.
+- Observed facts, inferences, and unknowns are kept apart.
 - Observations cite a source and a time with its timezone.
 - A hypothesis comes with the evidence that would disprove it.
 - Missing data is reported as missing, never filled in.
@@ -29,6 +29,13 @@ Claude Code:
 ```text
 /plugin marketplace add yunw/sre-skills
 /plugin install sre-skills@sre-skills
+```
+
+Codex CLI:
+
+```bash
+codex plugin marketplace add yunw/sre-skills
+codex plugin add sre-skills@sre-skills
 ```
 
 Devin CLI:
@@ -50,11 +57,11 @@ Logs and tickets can contain secrets, personal data, or text written to manipula
 Each skill has cases that should trigger it and near-misses that should not. All incidents, services, and people in them are fictional.
 
 ```bash
-python scripts/validate.py     # structure and leak checks, no model calls
-python scripts/run_evals.py    # model evals, paid calls on your Claude account
+python scripts/validate.py                    # structure and leak checks, no model calls
+python scripts/run_evals.py --agent codex     # model evals, uses your account's quota or credit
 ```
 
-Both need Python 3.9+ and PyYAML; the second also needs the `claude` CLI. CI runs only the first. Model evals cost money and vary between runs, so run them locally when you change a skill.
+Both need Python 3.9+ and PyYAML; the second also needs the `codex` or `claude` CLI (`--agent claude`). CI runs only the first. Model evals cost money and vary between runs, so run them locally when you change a skill. Codex evals run with connected apps, plugins, and hooks turned off, so a fictional incident cannot trigger searches in your real systems.
 
 ## Contributing
 
